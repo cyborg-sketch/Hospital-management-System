@@ -62,5 +62,9 @@ class User extends Authenticatable
         return $this->role === UserRole::PATIENT;
     }
 
+    public function doctor()
+    {
+       return $this->hasOne(Doctor::class);
+    }
 
 }

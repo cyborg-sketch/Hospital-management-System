@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\UserRole;
+use App\Models\Doctor;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -19,15 +20,17 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::create([
-            'name' => 'Admin',
-            'email' => 'admin@clinic.com',
-            'password' => Hash::make('admin123'),
-            'role' => UserRole::ADMIN
-        ]);
+//        User::create([
+//            'name' => 'Admin',
+//            'email' => 'admin@clinic.com',
+//            'password' => Hash::make('admin123'),
+//            'role' => UserRole::ADMIN
+//        ]);
+//
+//        User::factory(5)->create();
+//
+//        User::factory(3)->doctor()->create();
 
-        User::factory(5)->create();
-
-        User::factory(3)->doctor()->create();
+        Doctor::factory(3)->create();
     }
 }
