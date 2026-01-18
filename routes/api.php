@@ -3,6 +3,8 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\AppointmentController;
+use App\Http\Controllers\Api\DoctorAppointmentController;
 
 //Route::get('/user', function (Request $request) {
 //    return $request->user();
@@ -34,6 +36,10 @@ Route::middleware('auth:sanctum')->group(function (){
         Route::get('/doctor/test', fn () =>
         response()->json(['message' => 'Doctor access granted'])
         );
+
+        Route::get('/doctor/appointments', [DoctorAppointmentController::class, 'index']);
+        Route::patch('/appointments/{appointment}/approve', [DoctorAppointmentController::class, 'approve']);
+        Route::patch('/appointments/{appointment}/reject', [DoctorAppointmentController::class, 'reject']);
     });
 
     //Patient only
@@ -41,6 +47,10 @@ Route::middleware('auth:sanctum')->group(function (){
         Route::get('/patient/test', fn () =>
         response()->json(['message' => 'Patient access granted'])
         );
+
+        Route::post('/appointments', [AppointmentController::class,'store']);
+        Route::get('/appointments', [AppointmentController::class,'index']);
+        Route::patch('/appointments/{appointment}/cancel', [AppointmentController::class,'cancel']);
     });
 });
 
