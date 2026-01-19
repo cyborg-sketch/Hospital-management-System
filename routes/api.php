@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Api\AdminDoctorController;
+use App\Http\Controllers\Api\DoctorAvailabilityController;
+use App\Http\Controllers\Api\PatientDoctorController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
@@ -29,6 +32,16 @@ Route::middleware('auth:sanctum')->group(function (){
        Route::get('/admin/test', fn () =>
        response()->json(['message' => 'Admin access granted'])
        );
+
+       Route::post('/doctors', [AdminDoctorController::class, 'store']);
+       Route::put('/doctors/{doctor}', [AdminDoctorController::class, 'update']);
+       Route::delete('/doctors/{doctor}', [AdminDoctorController::class, 'destroy']);
+       Route::patch('/doctors/{doctor}/toggle-status', [AdminDoctorController::class, 'toggleStatus']);
+       Route::post('/doctors/{doctor}/specializations', [AdminDoctorController::class, 'assignSpecializations']);
+       Route::post(
+           '/doctors/{doctor}/availabilities',
+           [DoctorAvailabilityController::class, 'store']
+       );
    });
 
     //Doctor only
@@ -51,6 +64,8 @@ Route::middleware('auth:sanctum')->group(function (){
         Route::post('/appointments', [AppointmentController::class,'store']);
         Route::get('/appointments', [AppointmentController::class,'index']);
         Route::patch('/appointments/{appointment}/cancel', [AppointmentController::class,'cancel']);
+        Route::get('/doctors', [PatientDoctorController::class, 'index']);
+
     });
 });
 

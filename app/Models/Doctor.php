@@ -28,4 +28,15 @@ class Doctor extends Model
     {
         return $this->belongsToMany(Specialization::class);
     }
+
+    public function availabilities()
+    {
+        return $this->hasMany(DoctorAvailability::class);
+    }
+
+    public function appointments()
+    {
+       return $this->hasMany(Appointment::class);
+    }
+
 }

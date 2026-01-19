@@ -22,13 +22,13 @@ class DatabaseSeeder extends Seeder
     {
 //         User::factory(10)->create();
 
-//        User::create([
-//            'name' => 'Admin',
-//            'email' => 'admin@clinic.com',
-//            'password' => Hash::make('admin123'),
-//            'role' => UserRole::ADMIN
-//        ]);
-//
+        User::create([
+            'name' => 'Admin',
+            'email' => 'admin@clinic.com',
+            'password' => Hash::make('admin123'),
+            'role' => UserRole::ADMIN
+        ]);
+
 //        User::factory(5)->create();
 
 //        User::factory(3)->doctor()->create();randomElement
@@ -45,11 +45,11 @@ class DatabaseSeeder extends Seeder
 
 //        Appointment::factory(10)->create();
 
-          User::create([
-              'name' => 'testDoctor',
-            'email' => 'testDoctor@clinic.com',
-            'password' => Hash::make('123456'),
-            'role' => UserRole::DOCTOR
-          ]);
+//          User::create([
+//              'name' => 'testDoctor',
+//            'email' => 'testDoctor@clinic.com',
+//            'password' => Hash::make('123456'),
+//            'role' => UserRole::DOCTOR
+//          ]);
     }
 }
