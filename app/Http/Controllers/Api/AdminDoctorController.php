@@ -7,9 +7,32 @@ use App\Models\Doctor;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use OpenApi\Attributes as OA;
+
 
 class AdminDoctorController extends Controller
 {
+    #[OA\Post(
+        path: '/doctors',
+        summary: 'Create a new doctor',
+        security: [['bearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['name', 'email', 'password'],
+                properties: [
+                    new OA\Property(property: 'name', type: 'string', example: 'Dr. Smith'),
+                    new OA\Property(property: 'email', type: 'string', format: 'email', example: 'smith@clinic.com'),
+                    new OA\Property(property: 'password', type: 'string', format: 'password', example: 'secret123')
+                ]
+            )
+        ),
+        tags: ['Admin - Doctors'],
+        responses: [
+            new OA\Response(response: 201, description: 'Doctor created successfully'),
+            new OA\Response(response: 422, description: 'Validation error')
+        ]
+    )]
     public function store(Request $request)
     {
         $data = $request->validate([
@@ -33,6 +56,18 @@ class AdminDoctorController extends Controller
         return response()->json($doctor, 201);
     }
 
+    #[OA\Patch(
+        path: '/doctors/{doctor}/toggle-status',
+        summary: 'Toggle doctor active status',
+        security: [['bearerAuth' => []]],
+        tags: ['Admin - Doctors'],
+        parameters: [
+            new OA\Parameter(name: 'doctor', in: 'path', required: true, schema: new OA\Schema(type: 'integer'))
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Status updated')
+        ]
+    )]
     public function toggleStatus(Doctor $doctor)
     {
         $doctor->update([
@@ -45,6 +80,32 @@ class AdminDoctorController extends Controller
         ]);
     }
 
+    #[OA\Post(
+        path: '/doctors/{doctor}/specializations',
+        summary: 'Assign specializations to a doctor',
+        security: [['bearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                properties: [
+                    new OA\Property(
+                        property: 'specialization_ids',
+                        type: 'array',
+                        items: new OA\Items(type: 'integer'),
+                        example: [1, 2, 5]
+                    )
+                ]
+            )
+        ),
+        tags: ['Admin - Doctors'],
+        parameters: [
+            new OA\Parameter(name: 'doctor', in: 'path', required: true, schema: new OA\Schema(type: 'integer'))
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Specializations assigned'),
+            new OA\Response(response: 404, description: 'Doctor not found')
+        ]
+    )]
     public function assignSpecializations(Request $request, Doctor $doctor)
     {
         $data = $request->validate([
@@ -60,6 +121,29 @@ class AdminDoctorController extends Controller
         ]);
     }
 
+    #[OA\Put(
+        path: '/doctors/{doctor}',
+        summary: 'Update doctor details',
+        security: [['bearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            content: new OA\JsonContent(
+                properties: [
+                    new OA\Property(property: 'name', type: 'string'),
+                    new OA\Property(property: 'email', type: 'string'),
+                    new OA\Property(property: 'password', type: 'string', nullable: true),
+                    new OA\Property(property: 'is_active', type: 'boolean')
+                ]
+            )
+        ),
+        tags: ['Admin - Doctors'],
+        parameters: [
+            new OA\Parameter(name: 'doctor', in: 'path', required: true, schema: new OA\Schema(type: 'integer'))
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Doctor updated successfully'),
+            new OA\Response(response: 404, description: 'Doctor not found')
+        ]
+    )]
     public function update(Request $request, Doctor $doctor)
     {
         $data = $request->validate([
@@ -96,6 +180,20 @@ class AdminDoctorController extends Controller
         ]);
     }
 
+    #[OA\Delete(
+        path: '/doctors/{doctor}',
+        summary: 'Delete a doctor',
+        security: [['bearerAuth' => []]],
+        tags: ['Admin - Doctors'],
+        parameters: [
+            new OA\Parameter(name: 'doctor', in: 'path', required: true, schema: new OA\Schema(type: 'integer'))
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Doctor deleted'),
+            new OA\Response(response: 422, description: 'Doctor has active appointments'),
+            new OA\Response(response: 404, description: 'Doctor not found')
+        ]
+    )]
     public function destroy(Doctor $doctor)
     {
         if ($doctor->appointments()->whereIn('status',['pending','approved'])->exists()) {
